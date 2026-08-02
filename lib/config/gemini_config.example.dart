@@ -1,6 +1,6 @@
-/// Mẫu cấu hình Gemini cho CI/CD. Workflow GitHub Pages sẽ sao chép file này
-/// thành `gemini_config.dart` và có thể truyền key bằng --dart-define.
+/// Cấu hình công khai cho ứng dụng. Gemini API key không được đặt ở đây.
 class GeminiConfig {
-  static const String apiKey = String.fromEnvironment('GEMINI_API_KEY');
-  static const String model = 'gemini-3.5-flash';
+  static const String proxyUrl = String.fromEnvironment('SUPABASE_URL');
+  static const String supabaseAnonKey =
+      String.fromEnvironment('SUPABASE_ANON_KEY');
 }

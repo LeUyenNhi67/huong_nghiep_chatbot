@@ -1527,27 +1527,26 @@ class GeminiConfigurationException implements Exception {
 }
 
 class GeminiCareerService {
-  static const _apiKey = GeminiConfig.apiKey;
-  static const _model = GeminiConfig.model;
+  static const _proxyUrl = GeminiConfig.proxyUrl;
+  static const _supabaseAnonKey = GeminiConfig.supabaseAnonKey;
 
   Future<String> reply(
     List<ChatMessage> messages, {
     required CareerStage stage,
   }) async {
-    if (_apiKey.isEmpty) {
+    if (_proxyUrl.isEmpty || _supabaseAnonKey.isEmpty) {
       throw const GeminiConfigurationException(
-        'Mở file lib/config/gemini_config.dart và điền GEMINI API key để bật tư vấn AI.',
+        'Ứng dụng chưa được kết nối với Supabase proxy. Hãy cấu hình SUPABASE_URL và SUPABASE_ANON_KEY.',
       );
     }
 
     final response = await http
         .post(
-          Uri.parse(
-            'https://generativelanguage.googleapis.com/v1beta/models/$_model:generateContent',
-          ),
+          Uri.parse('$_proxyUrl/functions/v1/gemini-chat'),
           headers: {
             'Content-Type': 'application/json',
-            'x-goog-api-key': _apiKey,
+            'apikey': _supabaseAnonKey,
+            'Authorization': 'Bearer $_supabaseAnonKey',
           },
           body: jsonEncode({
             'systemInstruction': {
