@@ -16,3 +16,5 @@ File cấu hình thật được Git bỏ qua. File [gemini_config.example.dart]
 ## GitHub Pages
 
 Workflow [deploy-pages.yml](.github/workflows/deploy-pages.yml) sẽ tự build Flutter Web và triển khai khi có push lên nhánh `main`. Sau lần chạy thành công, ứng dụng ở `https://leuyennhi67.github.io/huong_nghiep_chatbot/`.
+
+Để bật Gemini cho bản Pages, thêm repository secret `GEMINI_API_KEY` trong **Settings → Secrets and variables → Actions**. Workflow dùng secret này lúc biên dịch và không lưu key trong Git.

@@ -1,6 +1,6 @@
-/// Mẫu cấu hình Gemini. Sao chép thành `gemini_config.dart` nếu file cục bộ
-/// chưa có, rồi điền API key của bạn.
+/// Mẫu cấu hình Gemini cho CI/CD. Workflow GitHub Pages sẽ sao chép file này
+/// thành `gemini_config.dart` và có thể truyền key bằng --dart-define.
 class GeminiConfig {
-  static const String apiKey = 'DAN_GEMINI_API_KEY_VAO_DAY';
+  static const String apiKey = String.fromEnvironment('GEMINI_API_KEY');
   static const String model = 'gemini-3.5-flash';
 }

@@ -29,8 +29,13 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
+      - name: Prepare public Gemini configuration
+        run: cp lib/config/gemini_config.example.dart lib/config/gemini_config.dart
+
       - name: Build web app
-        run: flutter build web --release --base-href /huong_nghiep_chatbot/
+        run: >
+          flutter build web --release --base-href /huong_nghiep_chatbot/
+          --dart-define=GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY }}"
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
