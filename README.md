@@ -1,17 +1,18 @@
-# huong_nghiep_chatbot
+# La Bàn Ngành Học
 
-A new Flutter project.
+Chatbot hướng nghiệp tiếng Việt dành cho học sinh THPT. Ứng dụng có giao diện chat dạng bubble, gợi ý câu hỏi, tự cuộn cuộc trò chuyện và trạng thái chờ khi Gemini phản hồi.
 
-## Getting Started
+## Cấu hình Gemini
 
-This project is a starting point for a Flutter application.
+1. Tạo API key trong [Google AI Studio](https://aistudio.google.com/app/apikey).
+2. Mở [gemini_config.dart](lib/config/gemini_config.dart) và dán key vào `apiKey`.
+3. Nếu cần, đổi tên model trong biến `model` tại chính file này.
+4. Chạy ứng dụng bình thường bằng nút Run của IDE — không cần `--dart-define`.
 
-A few resources to get you started if this is your first Flutter project:
+File cấu hình thật được Git bỏ qua. File [gemini_config.example.dart](lib/config/gemini_config.example.dart) là mẫu để các thành viên khác tạo cấu hình cục bộ của họ.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Ứng dụng gọi Gemini `generateContent` qua HTTP và gửi lịch sử cuộc trò chuyện để tư vấn liên tục. Với ứng dụng phát hành thực tế, hãy gọi Gemini qua backend của bạn để không đưa API key vào bản cài khách.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## GitHub Pages
+
+Workflow [deploy-pages.yml](.github/workflows/deploy-pages.yml) sẽ tự build Flutter Web và triển khai khi có push lên nhánh `main`. Sau lần chạy thành công, ứng dụng ở `https://leuyennhi67.github.io/huong_nghiep_chatbot/`.
