@@ -46,3 +46,6 @@ app.*.map.json
 
 # Local Gemini credentials — never commit this file.
 /lib/config/gemini_config.dart
+
+# Supabase local project linkage.
+/supabase/.temp/

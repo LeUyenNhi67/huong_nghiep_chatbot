@@ -18,3 +18,9 @@ File cấu hình thật được Git bỏ qua. File [gemini_config.example.dart]
 Workflow [deploy-pages.yml](.github/workflows/deploy-pages.yml) sẽ tự build Flutter Web và triển khai khi có push lên nhánh `main`. Sau lần chạy thành công, ứng dụng ở `https://leuyennhi67.github.io/huong_nghiep_chatbot/`.
 
 Để bật proxy cho bản Pages, thêm `SUPABASE_URL` và `SUPABASE_ANON_KEY` trong **Settings → Secrets and variables → Actions**. Đây là các giá trị kết nối công khai; Gemini API key chỉ đặt trong Supabase Secret `GEMINI_API_KEY`.
+
+## Supabase Auth và Gemini proxy
+
+Edge Function `gemini-chat` yêu cầu người dùng đăng nhập bằng email magic link. Trong Supabase Dashboard, thêm `https://leuyennhi67.github.io/huong_nghiep_chatbot/` vào **Authentication → URL Configuration → Redirect URLs**.
+
+Tạo Gemini API key mới, rồi lưu bằng **Edge Functions → Secrets** với tên `GEMINI_API_KEY` (có thể thêm `GEMINI_MODEL` nếu muốn đổi model). Không dùng lại key cũ đã từng nằm trong cấu hình local.
