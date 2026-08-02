@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'config/gemini_config.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -18,18 +17,21 @@ Future<void> main() async {
     await Supabase.initialize(
       url: GeminiConfig.proxyUrl,
       publishableKey: GeminiConfig.supabaseAnonKey,
-      authOptions: const FlutterAuthClientOptions(
-        authFlowType: AuthFlowType.pkce,
-      ),
     );
+    // Tạo phiên ẩn ở nền: học sinh vào là chat, không cần email.
+    if (Supabase.instance.client.auth.currentSession == null) {
+      try {
+        await Supabase.instance.client.auth.signInAnonymously();
+      } on AuthException {
+        // Giao diện vẫn khởi chạy; lỗi cấu hình được báo khi gửi tin nhắn.
+      }
+    }
   }
-  runApp(CareerCompassApp(supabaseReady: supabaseReady));
+  runApp(const CareerCompassApp());
 }
 
 class CareerCompassApp extends StatelessWidget {
-  const CareerCompassApp({super.key, this.supabaseReady = false});
-
-  final bool supabaseReady;
+  const CareerCompassApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -44,180 +46,7 @@ class CareerCompassApp extends StatelessWidget {
           brightness: Brightness.light,
         ),
       ),
-      home: supabaseReady ? const _AuthGate() : const CareerChatPage(),
-    );
-  }
-}
-
-class _AuthGate extends StatelessWidget {
-  const _AuthGate();
-
-  @override
-  Widget build(BuildContext context) {
-    final auth = Supabase.instance.client.auth;
-    return StreamBuilder<AuthState>(
-      stream: auth.onAuthStateChange,
-      builder: (context, snapshot) {
-        if (auth.currentSession != null) return const CareerChatPage();
-        return const _MagicLinkLoginPage();
-      },
-    );
-  }
-}
-
-class _MagicLinkLoginPage extends StatefulWidget {
-  const _MagicLinkLoginPage();
-
-  @override
-  State<_MagicLinkLoginPage> createState() => _MagicLinkLoginPageState();
-}
-
-class _MagicLinkLoginPageState extends State<_MagicLinkLoginPage> {
-  final _emailController = TextEditingController();
-  bool _isSending = false;
-
-  @override
-  void dispose() {
-    _emailController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _sendMagicLink() async {
-    final email = _emailController.text.trim();
-    if (email.isEmpty || _isSending) return;
-    setState(() => _isSending = true);
-    try {
-      await Supabase.instance.client.auth.signInWithOtp(
-        email: email,
-        emailRedirectTo: kIsWeb
-            ? 'https://leuyennhi67.github.io/huong_nghiep_chatbot/'
-            : null,
-      );
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Đã gửi liên kết đăng nhập. Hãy kiểm tra email của bạn.',
-          ),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    } on AuthException catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(error.message),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    } finally {
-      if (mounted) setState(() => _isSending = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFFFFEEF7), Color(0xFFF3EAFF)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Container(
-                padding: const EdgeInsets.all(28),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.9),
-                  borderRadius: BorderRadius.circular(28),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x284F2855),
-                      blurRadius: 28,
-                      offset: Offset(0, 14),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 62,
-                      height: 62,
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFFF19DBC), Color(0xFFB788E3)],
-                        ),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const Icon(
-                        Icons.auto_awesome_rounded,
-                        color: Colors.white,
-                        size: 32,
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    const Text(
-                      'Chào mừng đến với Navi',
-                      style: TextStyle(
-                        color: Color(0xFF57305E),
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Đăng nhập bằng email để bắt đầu tư vấn hướng nghiệp an toàn.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Color(0xFF91758F), height: 1.4),
-                    ),
-                    const SizedBox(height: 22),
-                    TextField(
-                      controller: _emailController,
-                      enabled: !_isSending,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => _sendMagicLink(),
-                      decoration: const InputDecoration(
-                        labelText: 'Email của bạn',
-                        prefixIcon: Icon(Icons.mail_outline_rounded),
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: _isSending ? null : _sendMagicLink,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFFCB82C8),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                        ),
-                        child: _isSending
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : const Text('Gửi liên kết đăng nhập'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+      home: const CareerChatPage(),
     );
   }
 }
@@ -1733,10 +1562,9 @@ class GeminiCareerService {
         Supabase.instance.client.auth.currentSession?.accessToken;
     if (accessToken == null) {
       throw const GeminiConfigurationException(
-        'Bạn cần đăng nhập trước khi sử dụng tư vấn AI.',
+        'Chưa thể tạo phiên tư vấn ẩn. Hãy bật Anonymous Sign-Ins trong Supabase rồi tải lại trang.',
       );
     }
-
     final response = await http
         .post(
           Uri.parse('$_proxyUrl/functions/v1/gemini-chat'),
