@@ -66,7 +66,7 @@ extension on CareerStage {
 
   String get geminiGuidance => switch (this) {
     CareerStage.discovery =>
-      'GIAI ĐOẠN HIỆN TẠI: KHÁM PHÁ. Đây là 2–3 câu hỏi đầu của cuộc trò chuyện. Hãy ưu tiên phản hồi điều học sinh vừa chia sẻ và hỏi 1–2 câu ngắn để làm rõ sở thích, ưu điểm và khả năng; chưa đưa danh sách ngành nếu dữ liệu chưa đủ.',
+      'GIAI ĐOẠN HIỆN TẠI: KHÁM PHÁ. Đây là 2–3 câu hỏi đầu của cuộc trò chuyện. Hãy ưu tiên phản hồi điều học sinh vừa chia sẻ và hỏi MỘT câu hỏi ngắn, trọn vẹn để làm rõ sở thích, ưu điểm hoặc khả năng; chưa đưa danh sách ngành nếu dữ liệu chưa đủ. Không viết đoạn dẫn nhập dài hoặc gạch đầu dòng ở giai đoạn này. Câu trả lời phải kết thúc bằng dấu hỏi chấm.',
     CareerStage.recommendations =>
       'GIAI ĐOẠN HIỆN TẠI: GỢI Ý. Hồ sơ đã có đủ thông tin ban đầu. Hãy đề xuất đúng 2 hoặc 3 lựa chọn, mỗi lựa chọn gồm khối/tổ hợp, ngành học và 1–2 trường đại học có thể tìm hiểu; nêu lý do phù hợp. Thay vì tiếp tục hỏi các câu khám phá chung chung, hãy mời học sinh chọn hoặc so sánh các ngành.',
     CareerStage.roadmap =>
@@ -1591,7 +1591,7 @@ Nếu người dùng hỏi hoặc yêu cầu bất cứ chủ đề nào ngoài 
                 {'text': stage.geminiGuidance},
                 {
                   'text':
-                      'ĐỊNH DẠNG TRẢ LỜI: Viết ngắn gọn, thân thiện, thường không quá 90 từ. Chỉ dùng tối đa 3 gạch đầu dòng; mỗi gạch 1–2 câu. Dùng Markdown **in đậm** cho tên ngành, lựa chọn hoặc hành động quan trọng; dùng *in nghiêng* cho một lưu ý ngắn. Tránh mở đầu dài dòng, lặp lại toàn bộ thông tin học sinh đã nói hoặc dùng đoạn văn dài.',
+                      'ĐỊNH DẠNG TRẢ LỜI: Viết ngắn gọn, thân thiện, thường không quá 90 từ. Chỉ dùng tối đa 3 gạch đầu dòng; mỗi gạch 1–2 câu. Dùng Markdown **in đậm** cho tên ngành, lựa chọn hoặc hành động quan trọng; dùng *in nghiêng* cho một lưu ý ngắn. Tránh mở đầu dài dòng, lặp lại toàn bộ thông tin học sinh đã nói hoặc dùng đoạn văn dài. QUAN TRỌNG: trước khi gửi, tự kiểm tra từng câu và gạch đầu dòng đã hoàn chỉnh. Tuyệt đối không dừng giữa câu, giữa câu hỏi, hoặc giữa một gạch đầu dòng.',
                 },
               ],
             },
@@ -1610,7 +1610,7 @@ Nếu người dùng hỏi hoặc yêu cầu bất cứ chủ đề nào ngoài 
                   },
                 )
                 .toList(),
-            'generationConfig': {'temperature': 0.7, 'maxOutputTokens': 700},
+            'generationConfig': {'temperature': 0.35, 'maxOutputTokens': 2048},
           }),
         )
         .timeout(const Duration(seconds: 30));
